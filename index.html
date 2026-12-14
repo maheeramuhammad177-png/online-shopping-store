@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ShopEase - Online Shopping</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background: #f5f7fb;
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== LOGIN VIEW ===== */
+    .login-view {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
+    }
+
+    .login-card {
+      background: white;
+      padding: 32px 24px;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+      text-align: center;
+    }
+
+    .login-card .logo { font-size: 2.4rem; margin-bottom: 6px; }
+    .login-card h1 { font-size: 1.5rem; color: #1e3a8a; margin-bottom: 4px; }
+    .login-card .sub { color: #64748b; font-size: 0.85rem; margin-bottom: 22px; }
+
+    .login-card form { display: grid; gap: 12px; text-align: left; }
+
+    .login-card input {
+      padding: 12px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #f8fafc;
+    }
+
+    .login-card input:focus {
+      border-color: #1e3a8a;
+      background: white;
+    }
+
+    .login-btn {
+      padding: 13px;
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .login-err {
+      color: #dc2626;
+      font-size: 0.78rem;
+      min-height: 16px;
+    }
+
+    .demo-hint {
+      margin-top: 16px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+    .demo-hint b { color: #1e3a8a; }
+
+    .autofill-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px;
+      border: 1.5px dashed #2563eb;
+      background: #eff6ff;
+      color: #1e3a8a;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .autofill-btn:hover { background: #dbeafe; }
+
+    /* ===== STORE VIEW ===== */
+    .store-header {
+      background: white;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 1.1rem;
+      color: #1e3a8a;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cart-btn {
+      position: relative;
+      background: #f1f5f9;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .cart-badge {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: #ef4444;
+      color: white;
+      font-size: 0.68rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    .logout-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .welcome-row {
+      margin-bottom: 14px;
+    }
+
+    .welcome-row h2 { font-size: 1.25rem; }
+    .welcome-row p { font-size: 0.85rem; color: #64748b; }
+
+    .search-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+      background: white;
+    }
+
+    .search-box input:focus { border-color: #2563eb; }
+
+    .category-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+
+    .cat-btn {
+      padding: 7px 14px;
+      border: 1.5px solid #e2e8f0;
+      background: white;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      white-space: nowrap;
+      color: #475569;
+    }
+
+    .cat-btn.active {
+      background: #1e3a8a;
+      color: white;
+      border-color: #1e3a8a;
+    }
+
+    /* ===== PRODUCTS ===== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+
+    .product-card {
+      background: white;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product-thumb {
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      background: linear-gradient(135deg, #e0e7ff, #f1f5f9);
+    }
+
+    .product-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .product-name {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .product-cat {
+      font-size: 0.72rem;
+      color: #94a3b8;
+    }
+
+    .product-price {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-top: 2px;
+    }
+
+    .add-cart-btn {
+      margin-top: 6px;
+      padding: 8px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .add-cart-btn:hover { background: #1d4ed8; }
+
+    .no-products {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 30px;
+      color: #94a3b8;
+    }
+
+    /* ===== CART DRAWER ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 30;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      max-width: 360px;
+      height: 100vh;
+      background: white;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.2);
+    }
+
+    .cart-drawer.open { transform: translateX(0); }
+
+    .cart-head {
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .cart-head h3 { font-size: 1.05rem; }
+
+    .close-cart {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+    }
+
+    .cart-item {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+
+    .cart-item .emoji {
+      font-size: 1.6rem;
+      width: 42px;
+      height: 42px;
+      background: white;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .cart-item-info { flex: 1; min-width: 0; }
+    .cart-item-info .name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .cart-item-info .price { font-size: 0.78rem; color: #1e3a8a; font-weight: 700; }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      cursor: pointer;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .qty-val { font-size: 0.85rem; font-weight: 600; min-width: 16px; text-align: center; }
+
+    .remove-item {
+      background: transparent;
+      border: none;
+      color: #ef4444;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .cart-empty {
+      text-align: center;
+      color: #94a3b8;
+      padding: 30px 10px;
+      font-size: 0.88rem;
+    }
+
+    .cart-foot {
+      padding: 16px;
+      border-top: 1px solid #f1f5f9;
+      display: grid;
+      gap: 10px;
+    }
+
+    .cart-total-row {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .checkout-btn {
+      padding: 13px;
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .checkout-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #1e293b;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 30px;
+      font-size: 0.82rem;
+      z-index: 60;
+      opacity: 0;
+      transition: all 0.3s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN VIEW ===== -->
+  <div id="loginView" class="login-view">
+    <div class="login-card">
+      <div class="logo">🛍️</div>
+      <h1>ShopEase</h1>
+      <p class="sub">Login to start shopping</p>
+
+      <form id="loginForm">
+        <input type="email" id="loginEmail" placeholder="Email" autocapitalize="none" autocomplete="off" required>
+        <input type="password" id="loginPass" placeholder="Password" autocomplete="off" required>
+        <p class="login-err" id="loginErr"></p>
+        <button type="submit" class="login-btn">Login</button>
+      </form>
+
+      <p class="demo-hint">Demo: <b>user@shop.com</b> / <b>1234</b></p>
+      <button type="button" id="autoFillBtn" class="autofill-btn">⚡ Auto-Fill Demo Login</button>
+    </div>
+  </div>
+
+  <!-- ===== STORE VIEW ===== -->
+  <div id="storeView" class="hidden">
+    <header class="store-header">
+      <div class="brand">🛍️ ShopEase</div>
+      <div class="header-actions">
+        <button class="cart-btn" id="openCartBtn">
+          🛒 <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="welcome-row">
+        <h2>Welcome, <span id="userName">User</span> 👋</h2>
+        <p>Find your favorite products below</p>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search products...">
+      </div>
+
+      <div class="category-row" id="categoryRow">
+        <button class="cat-btn active" data-cat="All">All</button>
+        <button class="cat-btn" data-cat="Electronics">Electronics</button>
+        <button class="cat-btn" data-cat="Fashion">Fashion</button>
+        <button class="cat-btn" data-cat="Accessories">Accessories</button>
+        <button class="cat-btn" data-cat="Home">Home</button>
+      </div>
+
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+
+    <!-- CART OVERLAY + DRAWER -->
+    <div class="overlay hidden" id="overlay"></div>
+    <aside class="cart-drawer" id="cartDrawer">
+      <div class="cart-head">
+        <h3>🛒 Your Cart</h3>
+        <button class="close-cart" id="closeCartBtn">✕</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="cart-foot">
+        <div class="cart-total-row">
+          <span>Total:</span>
+          <span id="cartTotal">Rs 0</span>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn">Proceed to Checkout</button>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    // ===== AUTH CONFIG =====
+    const VALID_EMAIL = 'user@shop.com';
+    const VALID_PASS = '1234';
+    const AUTH_KEY = 'shopease_logged_in';
+
+    // ===== PRODUCTS DATA =====
+    const PRODUCTS = [
+      { id: 1, name: 'Wireless Headphones', category: 'Electronics', price: 4500, emoji: '🎧' },
+      { id: 2, name: 'Smart Watch', category: 'Electronics', price: 7800, emoji: '⌚' },
+      { id: 3, name: 'Bluetooth Speaker', category: 'Electronics', price: 3200, emoji: '🔊' },
+      { id: 4, name: 'Gaming Mouse', category: 'Electronics', price: 2500, emoji: '🖱️' },
+      { id: 5, name: 'Classic T-Shirt', category: 'Fashion', price: 1200, emoji: '👕' },
+      { id: 6, name: 'Sneakers', category: 'Fashion', price: 5500, emoji: '👟' },
+      { id: 7, name: 'Denim Jacket', category: 'Fashion', price: 6900, emoji: '🧥' },
+      { id: 8, name: 'Leather Wallet', category: 'Accessories', price: 1800, emoji: '👛' },
+      { id: 9, name: 'Sunglasses', category: 'Accessories', price: 2200, emoji: '🕶️' },
+      { id: 10, name: 'Backpack', category: 'Accessories', price: 3500, emoji: '🎒' },
+      { id: 11, name: 'Table Lamp', category: 'Home', price: 2900, emoji: '💡' },
+      { id: 12, name: 'Coffee Maker', category: 'Home', price: 8500, emoji: '☕' }
+    ];
+
+    const CART_KEY = 'shopease_cart';
+
+    // ===== STATE =====
+    let cart = JSON.parse(localStorage.getItem(CART_KEY)) || [];
+    let currentCategory = 'All';
+    let searchQuery = '';
+
+    // ===== ELEMENTS =====
+    const loginView = document.getElementById('loginView');
+    const storeView = document.getElementById('storeView');
+    const loginForm = document.getElementById('loginForm');
+    const loginErr = document.getElementById('loginErr');
+    const autoFillBtn = document.getElementById('autoFillBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userName = document.getElementById('userName');
+    const searchInput = document.getElementById('searchInput');
+    const categoryRow = document.getElementById('categoryRow');
+    const productGrid = document.getElementById('productGrid');
+    const cartDrawer = document.getElementById('cartDrawer');
+    const overlay = document.getElementById('overlay');
+    const openCartBtn = document.getElementById('openCartBtn');
+    const closeCartBtn = document.getElementById('closeCartBtn');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartBadge = document.getElementById('cartBadge');
+    const cartTotal = document.getElementById('cartTotal');
+    const checkoutBtn = document.getElementById('checkoutBtn');
+    const toastEl = document.getElementById('toast');
+
+    // ===== HELPERS =====
+    function saveCart() {
+      localStorage.setItem(CART_KEY, JSON.stringify(cart));
+    }
+
+    function formatRs(num) {
+      return 'Rs ' + Number(num).toLocaleString('en-PK');
+    }
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastEl._t);
+      toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    }
+
+    // ===== AUTH =====
+    function showStore() {
+      loginView.classList.add('hidden');
+      storeView.classList.remove('hidden');
+      const email = localStorage.getItem('shopease_user') || 'User';
+      userName.textContent = email.split('@')[0];
+      renderProducts();
+      renderCart();
+    }
+
+    function showLogin() {
+      storeView.classList.add('hidden');
+      loginView.classList.remove('hidden');
+      loginErr.textContent = '';
+      loginForm.reset();
+    }
+
+    loginForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const pass = document.getElementById('loginPass').value.trim();
+
+      if (email === VALID_EMAIL && pass === VALID_PASS) {
+        localStorage.setItem(AUTH_KEY, '1');
+        localStorage.setItem('shopease_user', email);
+        showStore();
+      } else {
+        loginErr.textContent = 'Invalid login! Try: user@shop.com / 1234';
+      }
+    });
+
+    autoFillBtn.addEventListener('click', () => {
+      document.getElementById('loginEmail').value = VALID_EMAIL;
+      document.getElementById('loginPass').value = VALID_PASS;
+      loginErr.textContent = '';
+    });
+
+    logoutBtn.addEventListener('click', () => {
+      localStorage.removeItem(AUTH_KEY);
+      showLogin();
+    });
+
+    // ===== PRODUCTS =====
+    function renderProducts() {
+      const filtered = PRODUCTS.filter(p => {
+        const matchCat = currentCategory === 'All' || p.category === currentCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+        return matchCat && matchSearch;
+      });
+
+      if (filtered.length === 0) {
+        productGrid.innerHTML = '<div class="no-products">😕 No products found.</div>';
+        return;
+      }
+
+      productGrid.innerHTML = filtered.map(p => `
+        <div class="product-card">
+          <div class="product-thumb">${p.emoji}</div>
+          <div class="product-body">
+            <div class="product-name">${p.name}</div>
+            <div class="product-cat">${p.category}</div>
+            <div class="product-price">${formatRs(p.price)}</div>
+            <button class="add-cart-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    categoryRow.addEventListener('click', e => {
+      if (!e.target.classList.contains('cat-btn')) return;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentCategory = e.target.dataset.cat;
+      renderProducts();
+    });
+
+    searchInput.addEventListener('input', e => {
+      searchQuery = e.target.value.trim();
+      renderProducts();
+    });
+
+    // ===== CART =====
+    function addToCart(productId) {
+      const product = PRODUCTS.find(p => p.id === productId);
+      if (!product) return;
+
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: product.id, name: product.name, price: product.price, emoji: product.emoji, qty: 1 });
+      }
+
+      saveCart();
+      renderCart();
+      showToast(`✅ ${product.name} added to cart`);
+    }
+    window.addToCart = addToCart;
+
+    function changeQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart = cart.filter(i => i.id !== id);
+      }
+      saveCart();
+      renderCart();
+    }
+    window.changeQty = changeQty;
+
+    function removeItem(id) {
+      cart = cart.filter(i => i.id !== id);
+      saveCart();
+      renderCart();
+    }
+    window.removeItem = removeItem;
+
+    function renderCart() {
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      cartBadge.textContent = totalQty;
+
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '<div class="cart-empty">🛒 Your cart is empty.</div>';
+        cartTotal.textContent = formatRs(0);
+        checkoutBtn.disabled = true;
+        return;
+      }
+
+      cartItemsEl.innerHTML = cart.map(i => `
+        <div class="cart-item">
+          <div class="emoji">${i.emoji}</div>
+          <div class="cart-item-info">
+            <div class="name">${i.name}</div>
+            <div class="price">${formatRs(i.price)} x ${i.qty} = ${formatRs(i.price * i.qty)}</div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn" onclick="changeQty(${i.id}, -1)">−</button>
+            <span class="qty-val">${i.qty}</span>
+  
