@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zesta – Online Shop</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Zesta is a modern online shopping demo with login, search, filters, wishlist and a cart drawer.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f5f1ff;
+      --surface: #ffffff;
+      --ink: #1e1b4b;
+      --muted: #6b6894;
+      --line: #e4defa;
+      --brand: #6d28d9;
+      --brand2: #ec4899;
+      --amber: #f59e0b;
+      --brand-ink: #ffffff;
+      --grad: linear-gradient(135deg, #6d28d9 0%, #c026d3 50%, #ec4899 100%);
+      --shadow: 0 10px 30px -12px rgba(109, 40, 217, .35);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #120d26;
+        --surface: #1c1538;
+        --ink: #f3efff;
+        --muted: #a9a2d4;
+        --line: #322a5a;
+        --brand: #a78bfa;
+        --brand-ink: #14092e;
+        --shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Manrope', system-ui, sans-serif;
+      line-height: 1.55;
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    h1, h2, h3, .logo {
+      font-family: 'Outfit', 'Manrope', sans-serif;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--brand2); outline-offset: 2px; }
+
+    .hidden { display: none !important; }
+
+    /* ===== LOGIN SCREEN ===== */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--grad);
+    }
+
+    .auth-card {
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+      max-width: 390px;
+      padding: 32px 24px;
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .3);
+      text-align: center;
+    }
+
+    .auth-card .logo { font-size: 2.2rem; display: inline-block; margin-bottom: 6px; }
+    .auth-card h2 { font-size: 1.5rem; margin-bottom: 4px; }
+    .auth-card p.sub { color: var(--muted); font-size: .88rem; margin: 0 0 20px; }
+
+    .auth-card form {
+      display: grid;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .auth-card input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+
+    .auth-card input:focus { border-color: var(--brand); }
+
+    .auth-btn {
+      padding: 13px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--grad);
+      color: #fff;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-err {
+      min-height: 18px;
+      color: #e11d48;
+      font-size: .8rem;
+      margin: 0;
+    }
+
+    .demo-hint {
+      margin: 14px 0 6px;
+      font-size: .8rem;
+      color: var(--muted);
+    }
+
+    .demo-hint b { color: var(--brand); }
+
+    .autofill-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1.5px dashed var(--brand);
+      background: transparent;
+      color: var(--brand);
+      font-weight: 700;
+      font-size: .85rem;
+    }
+
+    .autofill-btn:hover { background: var(--bg); }
+
+    /* ===== HEADER ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      padding-top: env(safe-area-inset-top, 0);
+    }
+
+    .bar {
+      max-width: 1120px;
+      margin: auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: var(--grad);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-right: auto;
+    }
+
+    .iconbtn {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: .86rem;
+    }
+
+    .iconbtn.cart {
+      background: var(--grad);
+      color: #fff;
+      border: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .logout-btn {
+      background: rgba(225, 29, 72, .12);
+      color: #e11d48;
+      border: 0;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: .82rem;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      max-width: 1120px;
+      margin: 20px auto 0;
+      padding: 0 18px;
+    }
+
+    .banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      background: var(--grad);
+      color: #fff;
+      padding: 44px 32px;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .banner h1 {
+      font-size: clamp(2.1rem, 7vw, 3.9rem);
+      font-weight: 800;
+      max-width: 13ch;
+    }
+
+    .banner p {
+      max-width: 40ch;
+      margin: 0;
+      opacity: .92;
+    }
+
+    .cta {
+      align-self: flex-start;
+      background: #fff;
+      color: #6d28d9;
+      border: 0;
+      border-radius: 14px;
+      padding: 13px 24px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .4);
+    }
+
+    .float {
+      position: absolute;
+      font-size: 3.4rem;
+      filter: drop-shadow(0 10px 12px rgba(0, 0, 0, .25));
+      animation: bob 5s ease-in-out infinite;
+    }
+
+    .f1 { right: 9%; top: 14%; }
+    .f2 { right: 26%; bottom: 10%; font-size: 2.6rem; animation-delay: -1.5s; }
+    .f3 { right: 4%; bottom: 12%; font-size: 2.8rem; animation-delay: -3s; }
+
+    @keyframes bob {
+      50% { transform: translateY(-14px) rotate(6deg); }
+    }
+
+    @media (max-width: 640px) {
+      .float { opacity: .35; }
+      .banner { padding: 34px 22px; }
+    }
+
+    .perks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .perk {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-weight: 700;
+      font-size: .92rem;
+    }
+
+    .perk span { margin-right: 8px; }
+
+    /* ===== TOOLS ===== */
+    .tools {
+      max-width: 1120px;
+      margin: auto;
+      padding: 26px 18px 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .tools input,
+    .tools select {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 16px;
+    }
+
+    .chips {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 0 6px;
+    }
+
+    .chip {
+      white-space: nowrap;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 8px 18px;
+      font-weight: 700;
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: var(--shadow);
+    }
+
+    /* ===== PRODUCTS ===== */
+    .grid {
+      max-width: 1120px;
+      margin: auto;
+      padding: 10px 18px 60px;
+      display: grid;
+      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow);
+    }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 1 / .9;
+      display: grid;
+      place-items: center;
+      font-size: 4.4rem;
+    }
+
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--amber);
+      color: #2a1700;
+      font-weight: 800;
+      font-size: .75rem;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+
+    .heart {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, .85);
+      font-size: 1.1rem;
+      color: #9b92c4;
+    }
+
+    .heart[aria-pressed="true"] { color: #e11d74; }
+
+    .info {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+
+    .info h3 { font-size: 1.1rem; font-weight: 700; }
+    .meta { color: var(--muted); font-size: .85rem; }
+
+    .price {
+      margin-top: auto;
+      padding-top: 8px;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.2rem;
+    }
+
+    .price s {
+      color: var(--muted);
+      font-weight: 500;
+      font-size: .9rem;
+      margin-left: 6px;
+    }
+
+    .add {
+      margin-top: 10px;
+      border: 0;
+      border-radius: 12px;
+      padding: 11px;
+      font-weight: 800;
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .add:hover {
+      background: var(--grad);
+      color: #fff;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      color: var(--muted);
+      padding: 50px 0;
+    }
+
+    /* ===== CART DRAWER ===== */
+    .scrim {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 13, 38, .55);
+      display: none;
+      z-index: 10;
+    }
+
+    .scrim.on { display: block; }
+
+    aside {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(420px, 100%);
+      background: var(--surface);
+      z-index: 11;
+      transform: translateX(100%);
+      transition: transform .28s;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    aside.on { transform: none; }
+
+    .dh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .x { background: none; border: 0; font-size: 1.7rem; line-height: 1; }
+
+    .items {
+      flex: 1;
+      overflow: auto;
+      padding: 6px 18px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .em {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 1.8rem;
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .qty button {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+    }
+
+    .rm {
+      background: none;
+      border: 0;
+      color: #e11d74;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .foot {
+      padding: 18px;
+      border-top: 1px solid var(--line);
+    }
+
+    .tot {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      font-size: 1.3rem;
+      margin-bottom: 14px;
+    }
+
+    .pay {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      padding: 14px;
+      font-weight: 800;
+      background: var(--grad);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .pay:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .done { text-align: center; padding: 50px 18px; }
+    .done .big { font-size: 3.4rem; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0));
+      transform: translateX(-50%);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 11px 18px;
+      border-radius: 12px;
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      font-weight: 700;
+    }
+
+    .toast.on { opacity: 1; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 0 18px 36px;
+      font-size: .88rem;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <span class="logo">Zesta</span>
+      <h2>Welcome Back</h2>
+      <p class="sub">Login to explore products & shop</p>
+
+      <form id="loginForm" novalidate>
+        <input type="text" inputmode="email" id="loginEmail" placeholder="Email" autocapitalize="none" autocomplete="off">
+        <input type="password" id="loginPass" placeholder="Password" autocomplete="off">
+        <p class="auth-err" id="loginErr"></p>
+        <button type="submit" class="auth-btn">Login</button>
+      </form>
+
+      <p class="demo-hint">Demo: <b>user@shop.com</b> / <b>1234</b></p>
+      <button type="button" id="autoFillBtn" class="autofill-btn">⚡ 1-Click Demo Login</button>
+    </div>
+  </div>
+
+  <!-- ===== MAIN STORE APP ===== -->
+  <div id="storeApp" class="hidden">
+    <header>
+      <div class="bar">
+        <span class="logo">Zesta</span>
+        <button class="iconbtn" id="wishBtn" aria-pressed="false">♥ Saved (<span id="wishCount">0</span>)</button>
+        <button class="iconbtn cart" id="open" aria-label="Open cart">Cart (<span id="count">0</span>)</button>
+        <button class="logout-btn" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="banner">
+        <h1>Find your next favourite thing.</h1>
+        <p>Fresh picks in tech, fashion and home. Save what you love and check out in seconds.</p>
+        <button class="cta" id="shop">Shop now</button>
+        <span class="float f1" aria-hidden="true">🎧</span>
+        <span class="float f2" aria-hidden="true">👟</span>
+        <span class="float f3" aria-hidden="true">🛍️</span>
+      </div>
+      <div class="perks">
+        <div class="perk"><span>🚚</span>Free delivery over Rs 5,000</div>
+        <div class="perk"><span>↩️</span>7-day easy returns</div>
+        <div class="perk"><span>🔒</span>Secure checkout</div>
+      </div>
+    </section>
+
+    <div class="tools" id="shopTop">
+      <input id="q" type="search" placeholder="Search products" aria-label="Search products">
+      <select id="sort" aria-label="Sort products">
+        <option value="">Featured</option>
+        <option value="asc">Price: low to high</option>
+        <option value="desc">Price: high to low</option>
+        <option value="rate">Top rated</option>
+      </select>
+      <div class="chips" id="chips"></div>
+    </div>
+
+    <main class="grid" id="grid"></main>
+    <footer>Zesta is a demo store built for a portfolio. No real payments are taken.</footer>
+
+    <div class="scrim" id="scrim"></div>
+    <aside id="drawer" aria-label="Shopping cart">
+      <div class="dh">
+        <h2>Your cart</h2>
+        <button class="x" id="close" aria-label="Close cart">×</button>
+      </div>
+      <div class="items" id="items"></div>
+      <div class="foot">
+        <div class="tot"><span>Total</span><span id="total">Rs 0</span></div>
+        <button class="pay" id="pay" disabled>Place order</button>
+      </div>
+    </aside>
+
+    <div class="toast" id="toast" role="status"></div>
+  </div>
+
+  <script>
+    // ===== AUTH CONFIG =====
+    const VALID_EMAIL = "user@shop.com";
+    const VALID_PASS = "1234";
+    const AUTH_KEY = "zesta_logged_in";
+
+    // ===== PRODUCTS DATA =====
+    const P = [
+      { id: 1, n: "Canvas Backpack", c: "Bags", p: 6500, o: 8000, r: 4.7, e: "🎒", g: "linear-gradient(135deg,#c4f1e6,#7dd3c0)" },
+      { id: 2, n: "Leather Wallet", c: "Bags", p: 2800, r: 4.5, e: "👛", g: "linear-gradient(135deg,#ffe0c2,#ffb27a)" },
+      { id: 3, n: "Wireless Headphones", c: "Tech", p: 12900, o: 15500, r: 4.8, e: "🎧", g: "linear-gradient(135deg,#d9d2ff,#a99cff)" },
+      { id: 4, n: "Smart Watch", c: "Tech", p: 18500, r: 4.4, e: "⌚", g: "linear-gradient(135deg,#d3e6ff,#8fbfff)" },
+      { id: 5, n: "Power Bank 20k", c: "Tech", p: 4200, r: 4.6, e: "🔋", g: "linear-gradient(135deg,#e4ffc2,#b3ee6d)" },
+      { id: 6, n: "Running Shoes", c: "Fashion", p: 9800, o: 12000, r: 4.6, e: "👟", g: "linear-gradient(135deg,#ffd2e1,#ff8fb5)" },
+      { id: 7, n: "Cotton Hoodie", c: "Fashion", p: 5400, r: 4.3, e: "🧥", g: "linear-gradient(135deg,#ecd5ff,#c593ff)" },
+      { id: 8, n: "Sunglasses", c: "Fashion", p: 3300, r: 4.2, e: "🕶️", g: "linear-gradient(135deg,#fff0b5,#ffd24d)" },
+      { id: 9, n: "Ceramic Mug Set", c: "Home", p: 2200, r: 4.9, e: "☕", g: "linear-gradient(135deg,#ffe1d1,#ffb999)" },
+      { id: 10, n: "Desk Lamp", c: "Home", p: 3900, o: 4600, r: 4.5, e: "💡", g: "linear-gradient(135deg,#fff6bf,#ffe066)" },
+      { id: 11, n: "Indoor Plant", c: "Home", p: 1500, r: 4.7, e: "🪴", g: "linear-gradient(135deg,#d2f5d2,#86d98b)" },
+      { id: 12, n: "Yoga Mat", c: "Fitness", p: 2900, r: 4.4, e: "🧘", g: "linear-gradient(135deg,#cfeeff,#7fd0f5)" }
+    ];
+
+    const $ = s => document.querySelector(s);
+    const fmt = n => "Rs " + n.toLocaleString("en-PK");
+
+    let cart = {};
+    let wish = [];
+    let cat = "All";
+    let q = "";
+    let sort = "";
+    let onlyWish = false;
+
+    try {
+      cart = JSON.parse(localStorage.getItem("zesta-cart") || "{}");
+      wish = JSON.parse(localStorage.getItem("zesta-wish") || "[]");
+    } catch (e) {}
+
+    function save() {
+      try {
+        localStorage.setItem("zesta-cart", JSON.stringify(cart));
+        localStorage.setItem("zesta-wish", JSON.stringify(wish));
+      } catch (e) {}
+    }
+
+    function toast(t) {
+      const el = $("#toast");
+      el.textContent = t;
+      el.classList.add("on");
+      clearTimeout(toast.t);
+      toast.t = setTimeout(() => el.classList.remove("on"), 1400);
+    }
+
+    // ===== AUTH LOGIC =====
+    function showStore() {
+      $("#authScreen").classList.add("hidden");
+      $("#storeApp").classList.remove("hidden");
+      chips();
+      grid();
+      cartUI();
+    }
+
+    function showLogin() {
+      $("#storeApp").classList.add("hidden");
+      $("#authScreen").classList.remove("hidden");
+      $("#loginErr").textContent = "";
+      $("#loginForm").reset();
+    }
+
+    function doLogin(emailRaw, passRaw) {
+      const email = (emailRaw || "").trim().toLowerCase();
+      const pass = (passRaw || "").trim();
+
+      if (email === VALID_EMAIL && pass === VALID_PASS) {
+        localStorage.setItem(AUTH_KEY, "1");
+        $("#loginErr").textContent = "";
+        showStore();
+      } else {
+        $("#loginErr").textContent = "❌ Galat email/password! Sahi: user@shop.com / 1234";
+      }
+    }
+
+    $("#loginForm").addEventListener("submit", e => {
+      e.preventDefault();
+      doLogin($("#loginEmail").value, $("#loginPass").value);
+    });
+
+    $("#autoFillBtn").addEventListener("click", () => {
+      $("#loginEmail").value = VALID_EMAIL;
+      $("#loginPass").value = VALID_PASS;
+      doLogin(VALID_EMAIL, VALID_PASS);
+    });
+
+    $("#logoutBtn").addEventListener("click", () => {
+      localStorage.removeItem(AUTH_KEY);
+      showLogin();
+    });
+
+    // ===== STORE LOGIC =====
+    function chips() {
+      const cs = ["All", ...new Set(P.map(x => x.c))];
+      $("#chips").innerHTML = cs.map(c
